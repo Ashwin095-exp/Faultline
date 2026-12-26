@@ -101,6 +101,10 @@ The query payload follows the [Grafana data-source API](https://grafana.com/docs
 
 Automated security and redaction testing was not performed. Independent security and privacy assessment is also outstanding and remains a separate activity. Neither provisioning nor direct backend queries establish those results.
 
+### Final closure review
+
+The [Phase 2 workflow](https://github.com/Ashwin095-exp/Faultline/actions/runs/51951098311) and [Phase 1 regression workflow](https://github.com/Ashwin095-exp/Faultline/actions/runs/51951098487) succeeded for `77d81ec4ca46761bcb9a70877de7ec75cfd00553`. The local suite again returned 12 passed and 4 skipped. The previously recorded Grafana test remains unverified without an instance-valid token. No automated privacy tests were executed in this review. The acceptance table remains at 11 of 13 fully verified criteria.
+
 ## Operating limits
 
 The SDK uses its default parent-based sampling policy. The local configuration uses bounded export queues and 24-hour backend retention. Resource limits are initial development settings and have not been measured on the owner's machine. Application readiness excludes optional telemetry backends.

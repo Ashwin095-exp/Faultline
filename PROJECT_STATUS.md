@@ -20,3 +20,5 @@ Phase 1 was accepted by the owner in the Phase 2 authorization. Phase 2 remains 
 ## Verification
 
 The [Phase 2 verification run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51950661366) passed 15 tests twice, with the Grafana query test skipped for lack of an instance-valid token. The [Phase 1 regression workflow](https://github.com/Ashwin095-exp/Faultline/actions/runs/51950661360) passed. The earlier [Phase 2 baseline](https://github.com/Ashwin095-exp/Faultline/actions/runs/51949736764) and [Phase 1 baseline](https://github.com/Ashwin095-exp/Faultline/actions/runs/51949736751) also passed. Automated redaction testing and independent assessment remain outstanding. See the [Phase 2 plan](docs/PHASE_2_IMPLEMENTATION_PLAN.md). Phase 3 has not been approved.
+
+The latest [Phase 2](https://github.com/Ashwin095-exp/Faultline/actions/runs/51951098311) and [Phase 1](https://github.com/Ashwin095-exp/Faultline/actions/runs/51951098487) workflows succeeded. The two outstanding criteria remain unverified.
