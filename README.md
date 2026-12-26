@@ -6,7 +6,7 @@ The deterministic investigation workflow is the core product. Optional AI explai
 
 ## Current stage
 
-Phase 1 is in progress. The demo includes a gateway, order service, inventory service and payment simulator. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the acceptance gate and [DECISION_LOG.md](DECISION_LOG.md) for approved decisions.
+Phase 1 is accepted and Phase 2 telemetry awaits owner acceptance. The demo includes a gateway, order service, inventory service and payment simulator. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the acceptance gate and [DECISION_LOG.md](DECISION_LOG.md) for approved decisions.
 
 ## Documentation
 
@@ -45,6 +45,18 @@ The gateway exposes order creation and lookup. Inventory lookup is available on 
 The Compose test profile exercises the network journey against PostgreSQL. Local execution requires a working Docker Compose runtime.
 
 For in-process tests, use uv from `demo/` with `uv sync --locked` and `uv run --locked pytest -q`. The PostgreSQL test requires `TEST_INVENTORY_DATABASE_URL` pointing to a seeded database.
+
+## Telemetry
+
+Start the demo with the telemetry overlay to collect traces, metrics and logs.
+
+```sh
+docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml up --build --wait
+docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml --profile test run --build --rm inventory-tests
+docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml down
+```
+
+Grafana is available at `http://127.0.0.1:3000`. Prometheus, Tempo and Loki are available on ports 9090, 3200 and 3100 respectively. See the [Phase 2 plan](docs/PHASE_2_IMPLEMENTATION_PLAN.md) for the signal schema, resource limits and test details.
 
 ## GitHub workflow
 

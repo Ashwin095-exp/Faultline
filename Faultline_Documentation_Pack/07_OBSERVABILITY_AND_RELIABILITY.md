@@ -142,3 +142,7 @@ The Faultline operator view should monitor:
 - Storage usage and retention.
 
 Faultline must monitor its own health separately from the demo application's health.
+
+## Phase 2 implementation record
+
+The [Phase 2 plan](../docs/PHASE_2_IMPLEMENTATION_PLAN.md) describes the demo instrumentation, Collector pipelines and local verification. Graph construction and investigation remain later phases.

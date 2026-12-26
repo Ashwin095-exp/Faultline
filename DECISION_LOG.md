@@ -24,3 +24,14 @@ The project owner approved the architecture direction and authorized Phase 1 in 
 Exact runtime and dependency versions, resource budgets, retention values, detailed write contracts, charting library and hosting provider remain open. No hosting commitment or experiment execution approval is recorded.
 
 See the [Phase 1 implementation plan](docs/PHASE_1_IMPLEMENTATION_PLAN.md) for proposed contracts and slice scope.
+
+## Phase gates
+
+- The owner explicitly accepted Phase 1 and authorized Phase 2 in the Phase 2 continuation request.
+- The telemetry implementation follows ADR-003. Its local configuration and verification are recorded in the [Phase 2 plan](docs/PHASE_2_IMPLEMENTATION_PLAN.md).
+
+## Phase 2 implementation choices
+
+- OTLP/gRPC feeds the Collector, which routes traces and logs and exposes a Prometheus scrape endpoint.
+- The initial local retention is 24 hours. Resource limits and the default SDK sampling policy remain subject to owner review after measurement.
+- No change to the approved product architecture or experiment scope is proposed.

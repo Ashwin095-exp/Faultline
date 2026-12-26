@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Phase 1 — Ready for owner acceptance review.** The owner approved the architecture direction and authorized Phase 1. Gateway, order, inventory and payment services are implemented.
+**Phase 2 — Acceptance review pending.** The owner explicitly accepted Phase 1 and authorized Phase 2. The telemetry pipeline is implemented and its Compose integration checks passed in CI.
 
 ## Completed
 
@@ -15,8 +15,8 @@
 
 ## Gate status
 
-Phase 1 remains open pending owner acceptance. The Compose startup, PostgreSQL/network journey and restart checks passed in GitHub Actions. Experiment execution requires independent security review and is not enabled.
+Phase 1 was accepted by the owner in the Phase 2 authorization. Phase 2 remains open pending owner review, independent security and privacy assessment, and verification of queries through Grafana. Experiment execution is not enabled.
 
 ## Verification
 
-Local in-process tests passed with two environment-dependent tests skipped. The [Compose CI run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51945743998) passed all 13 tests and verified order persistence across restart. Docker was unavailable locally. See the Phase 1 plan for limitations. No phase transition has been approved.
+The [Phase 2 CI run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51949222613) passed all 15 tests twice and verified telemetry recovery and business requests during Collector downtime. The [Phase 1 regression workflow](https://github.com/Ashwin095-exp/Faultline/actions/runs/51949222659) passed. Docker was unavailable locally. See the [Phase 2 plan](docs/PHASE_2_IMPLEMENTATION_PLAN.md) for acceptance evidence and limitations. Phase 3 has not been approved.
