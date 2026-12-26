@@ -21,3 +21,11 @@ Phase 0 documentation and repository setup. Application development has not star
 ## Development
 
 There is no application or installation procedure yet. Follow the phase gates and obtain explicit owner approval before beginning Phase 1. Keep documentation, decisions and status current as milestones are approved and completed.
+
+## GitHub workflow
+
+- Commit and push important documentation changes and completed implementation milestones, including meaningful tests.
+- Record approved architecture decisions in the decision log with their rationale and approval details.
+- Update the README and project status as the project changes.
+- Use descriptive commits and preserve the shared history. Never force-push.
+- Keep credentials, local environment secrets, temporary debugging files and generated artifacts out of commits.
