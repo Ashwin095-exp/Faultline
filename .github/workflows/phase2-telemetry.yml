@@ -20,6 +20,12 @@ jobs:
         run: |
           docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml restart otel-collector tempo loki prometheus
           docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml --profile test run --build --rm inventory-tests
+      - name: Verify business requests during collector downtime
+        run: |
+          docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml stop otel-collector
+          python demo/check_restart.py before "$RUNNER_TEMP/collector-offline-order.json"
+          docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml up -d otel-collector
+          python demo/check_restart.py after "$RUNNER_TEMP/collector-offline-order.json"
       - name: Stop stack
         if: always()
         run: docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml down
