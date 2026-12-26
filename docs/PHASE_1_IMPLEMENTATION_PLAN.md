@@ -101,4 +101,10 @@ On 2026-12-26, `python -m pytest -q` returned 11 passed, 2 skipped and 1 warning
 
 The in-process journey exercises successful orders, duplicate keys, insufficient inventory, payment decline, unavailable dependencies and a lost payment response. The Compose test profile adds a real network journey and database assertions, including concurrent duplicate requests. The GitHub Actions workflow also checks order persistence across a restart.
 
-Local Docker and PostgreSQL execution remain unverified. The workflow result should be checked on GitHub before accepting the phase.
+Local Docker and PostgreSQL execution remain unavailable. The CI result is recorded below.
+
+## CI acceptance evidence
+
+The [Phase 1 demo run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51945743998) for commit `3d579b96ef658ce46516a879ad9123fe9d5618b2` completed successfully. Compose built and started the services, the PostgreSQL/network suite reported 13 passed with one warning, and the persistence check passed after restarting the services.
+
+Local Docker and PostgreSQL were unavailable. CI supplies the verified container and database path. The test-client deprecation warning remains. The demo uses request IDs for cross-service correlation; full telemetry instrumentation belongs to the next phase. Pending orders resume on a repeated request and have no automatic background recovery. The owner must review these limitations and approve the Phase 1 gate.

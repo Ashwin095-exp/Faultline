@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Phase 1 — Demo distributed application.** The owner approved the architecture direction and authorized Phase 1. Gateway, order, inventory and payment services are implemented. Acceptance review depends on the verification results below.
+**Phase 1 — Ready for owner acceptance review.** The owner approved the architecture direction and authorized Phase 1. Gateway, order, inventory and payment services are implemented.
 
 ## Completed
 
@@ -15,8 +15,8 @@
 
 ## Gate status
 
-Phase 1 remains open pending acceptance review. Compose startup, PostgreSQL integration and restart recovery require verification in a Docker-capable environment. Experiment execution requires independent security review and is not enabled.
+Phase 1 remains open pending owner acceptance. The Compose startup, PostgreSQL/network journey and restart checks passed in GitHub Actions. Experiment execution requires independent security review and is not enabled.
 
 ## Verification
 
-In-process tests cover the order journey and failure handling. See the Phase 1 plan for executed and skipped checks and the GitHub Actions workflow for the PostgreSQL/Compose verification path. No full Phase 1 acceptance claim has been made.
+Local in-process tests passed with two environment-dependent tests skipped. The [Compose CI run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51945743998) passed all 13 tests and verified order persistence across restart. Docker was unavailable locally. See the Phase 1 plan for limitations. No phase transition has been approved.
