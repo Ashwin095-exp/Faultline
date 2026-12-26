@@ -19,6 +19,16 @@ from telemetry import Telemetry
 from test_journey import MemoryInventory, MemoryOrders, MemoryPayments, submit
 
 
+def wait_for(check, timeout=5):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        result = check()
+        if result:
+            return result
+        time.sleep(0.02)
+    raise AssertionError("Telemetry was not emitted before the deadline")
+
+
 @contextmanager
 def serve(app):
     sock = socket.socket()
@@ -59,7 +69,11 @@ def test_correlated_service_spans_logs_and_metrics(capsys):
                     serve(gateway_app(orders_http, runtime["gateway"])) as gateway_url, \
                     httpx.Client(base_url=gateway_url) as gateway:
                 assert submit(gateway, "trace", 2).status_code == 200
-                server_spans = [s for s in spans.get_finished_spans() if s.kind == SpanKind.SERVER]
+                def complete_trace():
+                    finished = [s for s in spans.get_finished_spans() if s.kind == SpanKind.SERVER]
+                    return finished if {s.resource.attributes["service.name"] for s in finished} == set(readers) else None
+
+                server_spans = wait_for(complete_trace)
                 assert {s.resource.attributes["service.name"] for s in server_spans} == set(readers)
                 assert len({s.context.trace_id for s in server_spans}) == 1
                 trace_id = server_spans[0].context.trace_id
@@ -70,7 +84,7 @@ def test_correlated_service_spans_logs_and_metrics(capsys):
 
                 payments.unavailable = True
                 assert submit(gateway, "error").status_code == 503
-                assert any(s.status.status_code == StatusCode.ERROR for s in spans.get_finished_spans())
+                wait_for(lambda: any(s.status.status_code == StatusCode.ERROR for s in spans.get_finished_spans()))
                 metrics = readers["gateway"].get_metrics_data()
                 instruments = {
                     metric.name: metric for resource in metrics.resource_metrics
