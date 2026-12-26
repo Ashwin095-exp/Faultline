@@ -6,10 +6,12 @@ import psycopg
 from fastapi import FastAPI, Path
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from opentelemetry import trace
 
 from common import AppError, ReservationInput, ReservationResult, configure_app
 from inventory.repository import InventoryRepository, PostgresInventoryRepository
 from inventory.reservations import ReservationRepository
+from telemetry import Telemetry, configure_telemetry
 
 
 class ItemResponse(BaseModel):
@@ -21,6 +23,7 @@ class ItemResponse(BaseModel):
 def create_app(
     repository: InventoryRepository | None = None,
     reservations: ReservationRepository | None = None,
+    telemetry: Telemetry | None = None,
 ) -> FastAPI:
     if repository is None:
         database_url = os.environ.get("INVENTORY_DATABASE_URL")
@@ -37,7 +40,9 @@ def create_app(
     def reserve(request: ReservationInput) -> ReservationResult:
         if reservations is None:
             raise AppError(503, "SERVICE_UNAVAILABLE", "Reservations are unavailable.")
-        return reservations.reserve(request)
+        result = reservations.reserve(request)
+        trace.get_current_span().set_attribute("faultline.reservation.state", result.state)
+        return result
 
     @app.post("/api/v1/reservations/{order_id}/{action}", response_model=ReservationResult)
     def transition(order_id: UUID, action: str) -> ReservationResult:
@@ -75,4 +80,5 @@ def create_app(
             )
         return ItemResponse(sku=item.sku, name=item.name, available=item.available)
 
+    configure_telemetry(app, "inventory", telemetry=telemetry)
     return app

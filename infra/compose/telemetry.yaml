@@ -1,0 +1,92 @@
+services:
+  inventory-tests:
+    environment:
+      TEST_TELEMETRY: "1"
+      TEST_PROMETHEUS_URL: http://prometheus:9090
+      TEST_TEMPO_URL: http://tempo:3200
+      TEST_LOKI_URL: http://loki:3100
+      TEST_GRAFANA_URL: http://grafana:3000
+    depends_on:
+      otel-collector:
+        condition: service_started
+      prometheus:
+        condition: service_started
+      tempo:
+        condition: service_started
+      loki:
+        condition: service_started
+      grafana:
+        condition: service_started
+  gateway:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+    command: ["uvicorn", "gateway.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+  orders:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+    command: ["uvicorn", "orders.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+  inventory:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+  payment:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+    command: ["uvicorn", "payment.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.132.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ../telemetry/collector.yaml:/etc/otelcol/config.yaml:ro
+    mem_limit: 256m
+    cpus: "0.5"
+    depends_on:
+      - tempo
+      - loki
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yaml
+      - --storage.tsdb.retention.time=24h
+    volumes:
+      - ../telemetry/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - prometheus-data:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    mem_limit: 512m
+    cpus: "0.5"
+  tempo:
+    image: grafana/tempo:2.8.2
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    volumes:
+      - ../telemetry/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    ports: ["127.0.0.1:3200:3200"]
+    mem_limit: 768m
+    cpus: "0.5"
+  loki:
+    image: grafana/loki:3.5.3
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    volumes:
+      - ../telemetry/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+    ports: ["127.0.0.1:3100:3100"]
+    mem_limit: 512m
+    cpus: "0.5"
+  grafana:
+    image: grafana/grafana:12.1.1
+    volumes:
+      - ../telemetry/datasources.yaml:/etc/grafana/provisioning/datasources/faultline.yaml:ro
+      - ../telemetry/dashboards.yaml:/etc/grafana/provisioning/dashboards/faultline.yaml:ro
+      - ../telemetry/demo-dashboard.json:/var/lib/grafana/dashboards/faultline-demo.json:ro
+      - grafana-data:/var/lib/grafana
+    ports: ["127.0.0.1:3000:3000"]
+    mem_limit: 512m
+    cpus: "0.5"
+    depends_on:
+      - prometheus
+      - tempo
+      - loki
+volumes:
+  prometheus-data:
+  tempo-data:
+  loki-data:
+  grafana-data:

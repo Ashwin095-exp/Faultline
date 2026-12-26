@@ -5,6 +5,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev
 COPY inventory ./inventory
 COPY common.py ./
+COPY telemetry.py ./
 COPY payment ./payment
 COPY orders ./orders
 COPY gateway ./gateway
@@ -16,4 +17,4 @@ COPY tests ./tests
 CMD ["python", "-m", "pytest", "-q"]
 
 FROM base AS runtime
-CMD ["uvicorn", "inventory.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "inventory.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

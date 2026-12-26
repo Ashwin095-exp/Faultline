@@ -5,18 +5,21 @@ from uuid import UUID
 import httpx
 from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse
+from opentelemetry import trace
 
 from common import (
     AppError, OrderInput, OrderResult, PaymentResult, ReservationResult,
     call_service, configure_app, service_ready, validate_response,
 )
 from orders.repository import OrderRepository
+from telemetry import Telemetry, configure_telemetry
 
 
 def create_app(
     repository: OrderRepository | None = None,
     inventory: httpx.Client | None = None,
     payment: httpx.Client | None = None,
+    telemetry: Telemetry | None = None,
 ) -> FastAPI:
     if repository is None:
         repository = OrderRepository(os.environ["ORDER_DATABASE_URL"])
@@ -69,12 +72,16 @@ def create_app(
         key: Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=128)],
     ) -> OrderResult:
         order_id = repository.create(key, body)
-        return repository.process(
+        result = repository.process(
             order_id, lambda identifier, order: coordinate(identifier, order, request.state.request_id),
         )
+        trace.get_current_span().set_attribute("faultline.order.state", result.state)
+        app.state.telemetry.outcomes.add(1, {"order.state": result.state})
+        return result
 
     @app.get("/api/v1/orders/{order_id}", response_model=OrderResult)
     def get_order(order_id: UUID) -> OrderResult:
         return repository.find(order_id)
 
+    configure_telemetry(app, "orders", [inventory, payment], telemetry)
     return app

@@ -7,9 +7,10 @@ from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse
 
 from common import OrderInput, OrderResult, call_service, configure_app, service_ready, validate_response
+from telemetry import Telemetry, configure_telemetry
 
 
-def create_app(orders: httpx.Client | None = None) -> FastAPI:
+def create_app(orders: httpx.Client | None = None, telemetry: Telemetry | None = None) -> FastAPI:
     if orders is None:
         orders = httpx.Client(base_url=os.environ["ORDER_URL"], timeout=20)
     app = FastAPI(title="Faultline Demo Gateway", version="0.1.0")
@@ -39,4 +40,5 @@ def create_app(orders: httpx.Client | None = None) -> FastAPI:
         result = call_service(orders, "GET", f"/api/v1/orders/{order_id}", request.state.request_id)
         return validate_response(OrderResult, result)
 
+    configure_telemetry(app, "gateway", [orders], telemetry)
     return app

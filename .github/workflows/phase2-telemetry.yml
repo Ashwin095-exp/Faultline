@@ -1,0 +1,25 @@
+name: Phase 2 telemetry
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  telemetry:
+    runs-on: ubuntu-latest
+    env:
+      FAULTLINE_DEMO_DB_PASSWORD: ${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start demo and telemetry
+        run: docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml up --build --wait
+      - name: Verify telemetry and Phase 1 regression
+        run: docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml --profile test run --build --rm inventory-tests
+      - name: Verify telemetry recovery
+        run: |
+          docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml restart otel-collector tempo loki prometheus
+          docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml --profile test run --build --rm inventory-tests
+      - name: Stop stack
+        if: always()
+        run: docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml down

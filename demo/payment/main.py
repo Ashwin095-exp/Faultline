@@ -3,8 +3,10 @@ import os
 import psycopg
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
+from opentelemetry import trace
 
 from common import AppError, PaymentInput, PaymentResult, configure_app
+from telemetry import Telemetry, configure_telemetry
 
 
 class PaymentRepository:
@@ -35,7 +37,7 @@ class PaymentRepository:
             return PaymentResult(order_id=request.order_id, state=row[3])
 
 
-def create_app(repository: PaymentRepository | None = None) -> FastAPI:
+def create_app(repository: PaymentRepository | None = None, telemetry: Telemetry | None = None) -> FastAPI:
     if repository is None:
         repository = PaymentRepository(os.environ["PAYMENT_DATABASE_URL"])
     app = FastAPI(title="Faultline Demo Payment", version="0.1.0")
@@ -53,6 +55,9 @@ def create_app(repository: PaymentRepository | None = None) -> FastAPI:
 
     @app.post("/api/v1/payments", response_model=PaymentResult)
     def pay(request: PaymentInput) -> PaymentResult:
-        return repository.pay(request)
+        result = repository.pay(request)
+        trace.get_current_span().set_attribute("faultline.payment.state", result.state)
+        return result
 
+    configure_telemetry(app, "payment", telemetry=telemetry)
     return app
