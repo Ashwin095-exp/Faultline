@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FAULTLINE_DEMO_DB_PASSWORD: ${{ github.run_id }}
+      FAULTLINE_GRAFANA_QUERY_TOKEN: ${{ secrets.FAULTLINE_GRAFANA_QUERY_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - name: Start demo and telemetry
