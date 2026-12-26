@@ -84,7 +84,7 @@ def test_real_telemetry_pipeline():
             response = client.get(os.environ["TEST_LOKI_URL"] + "/loki/api/v1/query_range", params={
                 "query": '{service_name="gateway"} |= "' + trace_id + '"',
                 "start": str(now - 300_000_000_000), "end": str(now), "limit": "20",
-            })
+            }, headers={"X-Scope-OrgID": "faultline-demo"})
             response.raise_for_status()
             return response.json()["data"]["result"]
 
