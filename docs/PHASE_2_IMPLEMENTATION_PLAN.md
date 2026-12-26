@@ -112,3 +112,9 @@ The SDK uses its default parent-based sampling policy. The local configuration u
 The provisioned Grafana dashboard shows request rate, errors, latency, in-flight requests, Collector scrape health and scrape age. Scrape age measures the Prometheus sample timestamp. It does not establish that every service is emitting fresh data.
 
 The Collector routes Loki data using the local `faultline-demo` tenant identifier. Telemetry may be dropped during prolonged outages. Independent security and privacy review, including exported attributes and redaction, remains outstanding.
+
+## Closure review evidence
+
+The [Phase 2 run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51951614563) for `6802d1516a888e729584a50a3458fd11977f97f4` succeeded. Its two Compose test runs each reported 15 passed and 1 skipped. The Grafana query test was skipped, so Prometheus, Tempo and Loki queries through Grafana remain unverified. The workflow's Collector downtime check succeeded. The [Phase 1 run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51951614386) succeeded with 14 passed and 2 skipped.
+
+The local application and telemetry regression run returned 12 passed and 3 skipped. The skips require a running gateway, PostgreSQL and the Compose telemetry stack respectively. Automated privacy tests were not executed in this review. Independent assessment remains outstanding. The acceptance count remains 11 of 13 fully verified criteria (85%). Owner acceptance is pending.
