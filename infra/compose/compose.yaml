@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:17.6
+    environment:
+      POSTGRES_DB: faultline_demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: ${FAULTLINE_DEMO_DB_PASSWORD:?Set FAULTLINE_DEMO_DB_PASSWORD}
+    volumes:
+      - demo-data:/var/lib/postgresql/data
+      - ../../demo/db/001_inventory.sql:/docker-entrypoint-initdb.d/001_inventory.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d faultline_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  inventory:
+    build:
+      context: ../../demo
+    environment:
+      INVENTORY_DATABASE_URL: postgresql://demo@postgres:5432/faultline_demo
+      PGPASSWORD: ${FAULTLINE_DEMO_DB_PASSWORD:?Set FAULTLINE_DEMO_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:8001:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  inventory-tests:
+    profiles: ["test"]
+    build:
+      context: ../../demo
+      target: test
+    environment:
+      TEST_INVENTORY_DATABASE_URL: postgresql://demo@postgres:5432/faultline_demo
+      PGPASSWORD: ${FAULTLINE_DEMO_DB_PASSWORD:?Set FAULTLINE_DEMO_DB_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  demo-data:

@@ -1,0 +1,1 @@
+"""Faultline demo inventory service."""

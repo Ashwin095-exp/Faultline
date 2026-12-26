@@ -6,7 +6,7 @@ The deterministic investigation workflow is the core product. Optional AI explai
 
 ## Current stage
 
-Phase 0 documentation and repository setup. Application development has not started. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current gate and [DECISION_LOG.md](DECISION_LOG.md) for pending decisions.
+Phase 1 is authorized and in progress. The first slice provides an inventory lookup. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current gate and [DECISION_LOG.md](DECISION_LOG.md) for approved decisions.
 
 ## Documentation
 
@@ -20,7 +20,22 @@ Phase 0 documentation and repository setup. Application development has not star
 
 ## Development
 
-There is no application or installation procedure yet. Follow the phase gates and obtain explicit owner approval before beginning Phase 1. Keep documentation, decisions and status current as milestones are approved and completed.
+The [Phase 1 plan](docs/PHASE_1_IMPLEMENTATION_PLAN.md) describes the full demo and the limits of the current slice. The gateway, order and payment services remain to be built.
+
+## Run the inventory slice
+
+With Docker Compose available, set `FAULTLINE_DEMO_DB_PASSWORD` in your environment to a local demo database password, then run from the repository root.
+
+```sh
+docker compose -f infra/compose/compose.yaml up --build -d inventory
+curl http://127.0.0.1:8001/api/v1/inventory/DEMO-001
+docker compose -f infra/compose/compose.yaml --profile test run --build --rm inventory-tests
+docker compose -f infra/compose/compose.yaml down
+```
+
+The database seed runs when the Compose volume is first created. Liveness and readiness are available at `/health/live` and `/health/ready` on port 8001. Compose and PostgreSQL integration still require verification on a Docker-capable machine.
+
+For in-process tests, use uv from `demo/` with `uv sync --locked` and `uv run --locked pytest -q`. The PostgreSQL test requires `TEST_INVENTORY_DATABASE_URL` pointing to a seeded database.
 
 ## GitHub workflow
 

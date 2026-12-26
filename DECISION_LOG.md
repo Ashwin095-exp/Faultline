@@ -1,22 +1,26 @@
 # Decision log
 
-This register separates proposals from owner approvals. The architecture records in the supplied pack are the proposed baseline. No new owner approvals were recorded during repository initialization.
+The project owner approved the architecture direction and authorized Phase 1 in the architecture sign-off. The individual records below capture that approval. Detailed implementation proposals remain subject to review.
 
-## Pending owner review
+## Approved architecture
 
-| ID | Proposal or decision | Source |
-|---|---|---|
-| ADR-001 | Modular monolith for the Faultline API | [Technology decisions](Faultline_Documentation_Pack/04_TECH_STACK_AND_DECISIONS.md) |
-| ADR-002 | Separate demo application and control plane | Same source |
-| ADR-003 | OpenTelemetry as telemetry standard | Same source |
-| ADR-004 | Deterministic, evidence-first investigation | Same source |
-| ADR-005 | Provider-neutral optional AI adapter | Same source |
-| ADR-006 | Docker Compose for the initial local environment | Same source |
-| ADR-007 | PostgreSQL for product state | Same source |
-| ADR-008 | Real data or clearly labelled fixtures in views | Same source |
+| ADR | Decision |
+|---|---|
+| [001](docs/adr/001-modular-fastapi-control-plane.md) | Modular FastAPI control plane |
+| [002](docs/adr/002-separate-distributed-demo.md) | Separate distributed demo |
+| [003](docs/adr/003-opentelemetry-standard.md) | OpenTelemetry, Prometheus, Tempo and Loki |
+| [004](docs/adr/004-deterministic-investigation.md) | Deterministic investigation |
+| [005](docs/adr/005-optional-ai-explanation.md) | Optional AI explanation |
+| [006](docs/adr/006-local-compose-infrastructure.md) | Local Compose infrastructure |
+| [007](docs/adr/007-postgresql-persistence.md) | PostgreSQL persistence |
+| [008](docs/adr/008-real-data-in-product-views.md) | Real data or labelled fixtures |
+| [009](docs/adr/009-frontend-direction.md) | Frontend direction |
+| [010](docs/adr/010-initial-identity-and-processing.md) | Single workspace and synchronous processing |
+| [011](docs/adr/011-api-and-evidence-conventions.md) | API and evidence conventions |
+| [012](docs/adr/012-experiment-scope.md) | Experiment scope and required independent review |
 
-Additional pending decisions include demo service scope, local identity, background processing, evidence and API contracts, runtime and dependency versions, retention and resource budgets, visualization libraries, AI enablement and hosting scope. See the [Phase 0 review](PHASE_0_REVIEW.md) for the full approval list.
+## Pending details
 
-## Approved decisions
+Exact runtime and dependency versions, resource budgets, retention values, detailed write contracts, charting library and hosting provider remain open. No hosting commitment or experiment execution approval is recorded.
 
-No owner approvals have been recorded here. Record the approver, date, rationale and consequences when a decision is approved.
+See the [Phase 1 implementation plan](docs/PHASE_1_IMPLEMENTATION_PLAN.md) for proposed contracts and slice scope.
