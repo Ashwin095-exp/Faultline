@@ -65,7 +65,7 @@ Application request logs contain selected operational fields. Independent securi
 
 ## Verification
 
-The [Phase 2 CI run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51949222613) for `819bd134c029b6d4bddf73418f4c443bb2a4f13d` succeeded. The Compose stack started, all 15 tests passed twice, telemetry recovered after backend restarts, and a business request succeeded during Collector downtime. The [Phase 1 regression workflow](https://github.com/Ashwin095-exp/Faultline/actions/runs/51949222659) also passed.
+The [Phase 2 CI run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51949736764) for `8c2d39ff4c77ce5ecdda3569f32cad574efbb414` succeeded. The Compose stack started, all 15 tests passed twice, telemetry recovered after backend restarts, and a business request succeeded during Collector downtime. The [Phase 1 regression workflow](https://github.com/Ashwin095-exp/Faultline/actions/runs/51949736751) also passed.
 
 Local execution returned 12 passed and 3 skipped. The skipped tests require PostgreSQL, the running gateway or the telemetry stack. CI ran them without skips. The test suite reports one Starlette test-client deprecation warning.
 
@@ -83,14 +83,23 @@ The loopback test verifies a single trace across all four services, correlated l
 | Prometheus integration | PASS | Live request and histogram queries |
 | Tempo integration | PASS | Trace and PostgreSQL span data |
 | Loki integration | PASS | Matching JSON log query |
-| Grafana data sources | PARTIAL | Provisioning configured and Grafana health checked; datasource queries unverified |
-| Security and redaction | NOT TESTED | Independent assessment required |
+| Grafana data sources | PARTIAL | Provisioning configured and Grafana health checked; query test skipped |
+| Security and redaction | NOT TESTED | Automated verification not performed; independent assessment outstanding |
 | Phase 1 regression tests | PASS | Phase 1 workflow and full Compose suite |
 | CI verification | PASS | Successful startup, restart and Collector downtime checks |
 | Documentation and GitHub sync | PASS | Plans and status updated with CI evidence |
-| Documentation and GitHub sync | PASS | Plans and status updated with commit verification |
 
 Eleven of thirteen criteria have full passing evidence, giving 85% by equal-weight criterion count. Owner acceptance remains pending.
+
+## Verification closure
+
+The Grafana query integration test is designed to check provisioned identifiers, types, URLs and proxy configuration. It queries Prometheus, Tempo and Loki through `/api/ds/query` and requires populated results for a newly emitted trace and log. It requires an existing Grafana query token valid for the running instance. Without one, the test is skipped and Grafana query verification remains PARTIAL. The CI workflow can receive a token through its `FAULTLINE_GRAFANA_QUERY_TOKEN` secret. A token for a different Grafana instance will not verify this stack.
+
+The [verification CI run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51950661366) completed successfully for `874f99b2069217c05dc1fca3d60af62410f19a71`. Both full-stack runs reported 15 passed and 1 skipped. The Grafana query test was the skipped test because no token was available for that instance. The [Phase 1 regression run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51950661360) passed. Local tests reported 12 passed and 4 skipped.
+
+The query payload follows the [Grafana data-source API](https://grafana.com/docs/grafana/latest/developer-resources/api-reference/http-api/api-legacy/data_source/) and the Grafana 12.1.1 Tempo and Loki query models. Live query results remain unverified.
+
+Automated security and redaction testing was not performed. Independent security and privacy assessment is also outstanding and remains a separate activity. Neither provisioning nor direct backend queries establish those results.
 
 ## Operating limits
 
