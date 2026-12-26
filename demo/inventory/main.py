@@ -1,12 +1,15 @@
 import os
 from typing import Annotated
+from uuid import UUID
 
 import psycopg
 from fastapi import FastAPI, Path
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from common import AppError, ReservationInput, ReservationResult, configure_app
 from inventory.repository import InventoryRepository, PostgresInventoryRepository
+from inventory.reservations import ReservationRepository
 
 
 class ItemResponse(BaseModel):
@@ -15,14 +18,34 @@ class ItemResponse(BaseModel):
     available: int
 
 
-def create_app(repository: InventoryRepository | None = None) -> FastAPI:
+def create_app(
+    repository: InventoryRepository | None = None,
+    reservations: ReservationRepository | None = None,
+) -> FastAPI:
     if repository is None:
         database_url = os.environ.get("INVENTORY_DATABASE_URL")
         if not database_url:
             raise ValueError("INVENTORY_DATABASE_URL is required")
         repository = PostgresInventoryRepository(database_url)
+    if reservations is None and isinstance(repository, PostgresInventoryRepository):
+        reservations = ReservationRepository(repository.database_url)
 
     app = FastAPI(title="Faultline Demo Inventory", version="0.1.0")
+    configure_app(app)
+
+    @app.post("/api/v1/reservations", response_model=ReservationResult)
+    def reserve(request: ReservationInput) -> ReservationResult:
+        if reservations is None:
+            raise AppError(503, "SERVICE_UNAVAILABLE", "Reservations are unavailable.")
+        return reservations.reserve(request)
+
+    @app.post("/api/v1/reservations/{order_id}/{action}", response_model=ReservationResult)
+    def transition(order_id: UUID, action: str) -> ReservationResult:
+        if reservations is None:
+            raise AppError(503, "SERVICE_UNAVAILABLE", "Reservations are unavailable.")
+        if action not in ("commit", "release"):
+            raise AppError(404, "NOT_FOUND", "Unknown reservation action.")
+        return reservations.transition(order_id, "committed" if action == "commit" else "released")
 
     @app.get("/health/live")
     def live() -> dict[str, str]:

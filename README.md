@@ -6,7 +6,7 @@ The deterministic investigation workflow is the core product. Optional AI explai
 
 ## Current stage
 
-Phase 1 is authorized and in progress. The first slice provides an inventory lookup. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current gate and [DECISION_LOG.md](DECISION_LOG.md) for approved decisions.
+Phase 1 is in progress. The demo includes a gateway, order service, inventory service and payment simulator. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the acceptance gate and [DECISION_LOG.md](DECISION_LOG.md) for approved decisions.
 
 ## Documentation
 
@@ -20,20 +20,29 @@ Phase 1 is authorized and in progress. The first slice provides an inventory loo
 
 ## Development
 
-The [Phase 1 plan](docs/PHASE_1_IMPLEMENTATION_PLAN.md) describes the full demo and the limits of the current slice. The gateway, order and payment services remain to be built.
+The [Phase 1 plan](docs/PHASE_1_IMPLEMENTATION_PLAN.md) describes the demo contracts, recovery behaviour and verification limits.
 
-## Run the inventory slice
+## Run the demo
 
 With Docker Compose available, set `FAULTLINE_DEMO_DB_PASSWORD` in your environment to a local demo database password, then run from the repository root.
 
 ```sh
-docker compose -f infra/compose/compose.yaml up --build -d inventory
-curl http://127.0.0.1:8001/api/v1/inventory/DEMO-001
+docker compose -f infra/compose/compose.yaml up --build --wait gateway
+curl -X POST http://127.0.0.1:8000/api/v1/orders -H "Content-Type: application/json" -H "Idempotency-Key: example-order-1" -d '{"lines":[{"sku":"DEMO-001","quantity":2}],"payment_method":"approved"}'
 docker compose -f infra/compose/compose.yaml --profile test run --build --rm inventory-tests
 docker compose -f infra/compose/compose.yaml down
 ```
 
-The database seed runs when the Compose volume is first created. Liveness and readiness are available at `/health/live` and `/health/ready` on port 8001. Compose and PostgreSQL integration still require verification on a Docker-capable machine.
+The database seed and migrations run when the Compose volume is first created. For an existing volume from the inventory-only slice, apply the order migration before starting the gateway.
+
+```sh
+docker compose -f infra/compose/compose.yaml up -d postgres
+docker compose -f infra/compose/compose.yaml exec -T postgres psql -U demo -d faultline_demo -v ON_ERROR_STOP=1 -f /migrations/002_order_journey.sql
+```
+
+The gateway exposes order creation and lookup. Inventory lookup is available on port 8001. Each service exposes `/health/live` and `/health/ready`. Reuse the same idempotency key and payload to retry an interrupted order. A changed payload with the same key returns a conflict.
+
+The Compose test profile exercises the network journey against PostgreSQL. Local execution requires a working Docker Compose runtime.
 
 For in-process tests, use uv from `demo/` with `uv sync --locked` and `uv run --locked pytest -q`. The PostgreSQL test requires `TEST_INVENTORY_DATABASE_URL` pointing to a seeded database.
 

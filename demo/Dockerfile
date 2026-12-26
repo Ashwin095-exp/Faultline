@@ -4,6 +4,10 @@ COPY --from=ghcr.io/astral-sh/uv:0.12.17 /uv /usr/local/bin/uv
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev
 COPY inventory ./inventory
+COPY common.py ./
+COPY payment ./payment
+COPY orders ./orders
+COPY gateway ./gateway
 ENV PATH="/app/.venv/bin:$PATH"
 
 FROM base AS test

@@ -1,3 +1,9 @@
+x-http-health: &http-health
+  test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=5)"]
+  interval: 3s
+  timeout: 6s
+  retries: 30
+
 services:
   postgres:
     image: postgres:17.6
@@ -8,6 +14,8 @@ services:
     volumes:
       - demo-data:/var/lib/postgresql/data
       - ../../demo/db/001_inventory.sql:/docker-entrypoint-initdb.d/001_inventory.sql:ro
+      - ../../demo/db/002_order_journey.sql:/docker-entrypoint-initdb.d/002_order_journey.sql:ro
+      - ../../demo/db/002_order_journey.sql:/migrations/002_order_journey.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U demo -d faultline_demo"]
       interval: 3s
@@ -24,6 +32,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck: *http-health
   inventory-tests:
     profiles: ["test"]
     build:
@@ -31,9 +40,52 @@ services:
       target: test
     environment:
       TEST_INVENTORY_DATABASE_URL: postgresql://demo@postgres:5432/faultline_demo
+      TEST_GATEWAY_URL: http://gateway:8000
       PGPASSWORD: ${FAULTLINE_DEMO_DB_PASSWORD:?Set FAULTLINE_DEMO_DB_PASSWORD}
     depends_on:
       postgres:
         condition: service_healthy
+      gateway:
+        condition: service_healthy
+  payment:
+    build:
+      context: ../../demo
+    command: ["uvicorn", "payment.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      PAYMENT_DATABASE_URL: postgresql://demo@postgres:5432/faultline_demo
+      PGPASSWORD: ${FAULTLINE_DEMO_DB_PASSWORD:?Set FAULTLINE_DEMO_DB_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck: *http-health
+  orders:
+    build:
+      context: ../../demo
+    command: ["uvicorn", "orders.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      ORDER_DATABASE_URL: postgresql://demo@postgres:5432/faultline_demo
+      PGPASSWORD: ${FAULTLINE_DEMO_DB_PASSWORD:?Set FAULTLINE_DEMO_DB_PASSWORD}
+      INVENTORY_URL: http://inventory:8000
+      PAYMENT_URL: http://payment:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      inventory:
+        condition: service_started
+      payment:
+        condition: service_started
+    healthcheck: *http-health
+  gateway:
+    build:
+      context: ../../demo
+    command: ["uvicorn", "gateway.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      ORDER_URL: http://orders:8000
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      orders:
+        condition: service_started
+    healthcheck: *http-health
 volumes:
   demo-data:

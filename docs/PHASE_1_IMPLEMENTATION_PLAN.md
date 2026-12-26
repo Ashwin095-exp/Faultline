@@ -78,3 +78,27 @@ Implement the inventory read endpoint with a deterministic PostgreSQL seed, live
 On 2026-12-26, `python -m pytest -q` in the locked demo environment returned 4 passed and 1 skipped. The PostgreSQL integration test was skipped because no test database was configured. The test client emitted a Starlette deprecation warning about its HTTP client dependency.
 
 Docker was not available on PATH. Compose startup, container builds and PostgreSQL integration remain unverified. The Compose test profile is provided for verification on a Docker-capable machine. The full order journey and remaining services are pending.
+
+## Order journey implementation
+
+The gateway forwards `POST /api/v1/orders` and `GET /api/v1/orders/{id}` to the order service. Creation requires an `Idempotency-Key` and accepts lines with SKU and quantity plus an optional `payment_method` of `approved` or `declined`. Amounts use integer USD cents from inventory prices. An optional UUID `X-Request-ID` is propagated through the request path and returned in the response.
+
+Inventory owns reservations and stock. Its reservation endpoint atomically checks and deducts stock, and its commit and release operations are repeatable. The payment simulator records one deterministic outcome per order ID. The order service persists a pending order before coordinating these operations and serializes retries for the same order. It records completion, insufficient inventory or payment decline. A decline releases the reservation.
+
+When a dependency is unavailable or a response is lost, the order can remain pending. Retry the same key and payload to resume idempotent operations. There is no background recovery worker in this phase, so abandoned pending orders require operator attention. A changed payload with the same key returns a conflict. This is a local demonstration workflow, not a production payment system.
+
+## Environment and verification
+
+Docker and alternative container runtimes were not found on PATH or in the checked standard installation locations. WSL returned access denied and service enumeration was unavailable. No system software or configuration was changed. The Compose profile and `.github/workflows/phase1-demo.yml` provide a PostgreSQL-backed network test path.
+
+Run `python -m pytest -q` from `demo/` for in-process checks. The PostgreSQL and network tests require the environment supplied by the Compose test profile. For a bounded normal traffic run, use `python traffic.py --run-id local-run-1 --count 5` from `demo/` in the project environment. Reusing the run ID replays the same orders.
+
+Compose startup and restart recovery must be checked on a supported runtime before Phase 1 acceptance. Failure injection and experiment execution remain absent.
+
+## Continuation verification
+
+On 2026-12-26, `python -m pytest -q` returned 11 passed, 2 skipped and 1 warning. The skipped tests require PostgreSQL and a running gateway. The warning concerns the Starlette test client's HTTP dependency. Python compilation passed for the services and helper scripts.
+
+The in-process journey exercises successful orders, duplicate keys, insufficient inventory, payment decline, unavailable dependencies and a lost payment response. The Compose test profile adds a real network journey and database assertions, including concurrent duplicate requests. The GitHub Actions workflow also checks order persistence across a restart.
+
+Local Docker and PostgreSQL execution remain unverified. The workflow result should be checked on GitHub before accepting the phase.

@@ -1,0 +1,1 @@
+"""Demo order coordination service."""

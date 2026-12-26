@@ -1,0 +1,27 @@
+name: Phase 1 demo tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  compose-journey:
+    runs-on: ubuntu-latest
+    env:
+      FAULTLINE_DEMO_DB_PASSWORD: ${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start demo services
+        run: docker compose -f infra/compose/compose.yaml up --build --wait gateway
+      - name: Run PostgreSQL and network journey tests
+        run: docker compose -f infra/compose/compose.yaml --profile test run --build --rm inventory-tests
+      - name: Verify order persistence across restart
+        run: |
+          python demo/check_restart.py before "$RUNNER_TEMP/order.json"
+          docker compose -f infra/compose/compose.yaml restart
+          docker compose -f infra/compose/compose.yaml up --wait gateway
+          python demo/check_restart.py after "$RUNNER_TEMP/order.json"
+      - name: Stop demo services
+        if: always()
+        run: docker compose -f infra/compose/compose.yaml down
