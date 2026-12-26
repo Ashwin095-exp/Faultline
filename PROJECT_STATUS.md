@@ -26,3 +26,5 @@ The latest [Phase 2](https://github.com/Ashwin095-exp/Faultline/actions/runs/519
 The subsequent [Phase 2 run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51951614563) and [Phase 1 run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51951614386) also succeeded. Grafana queries were skipped and automated privacy testing remains unverified. Phase 2 remains at 11 of 13 verified criteria (85%), pending owner acceptance.
 
 The [latest Phase 2 CI](https://github.com/Ashwin095-exp/Faultline/actions/runs/51952476721) and [Phase 1 CI](https://github.com/Ashwin095-exp/Faultline/actions/runs/51952476709) succeeded. Grafana query verification remains partial because its integration test was skipped. The local Phase 1 follow-up returned 11 passed and 2 skipped.
+
+The latest local application and telemetry regression run returned 12 passed and 3 skipped. Grafana query verification remains outstanding.

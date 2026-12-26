@@ -122,3 +122,5 @@ The local application and telemetry regression run returned 12 passed and 3 skip
 ### Grafana follow-up
 
 The [Phase 2 CI run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51952476721) for `71920f4c230c799b6e3b256c17e080047c0807e2` reported 15 passed and 1 skipped in each Compose run. The Grafana query test was skipped. No new live Grafana query evidence is available, so its status remains PARTIAL. The [Phase 1 CI run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51952476709) succeeded with 14 passed and 2 skipped. A subsequent local Phase 1 run reported 11 passed and 2 skipped because the gateway and PostgreSQL test environments were unavailable.
+
+The latest local application and telemetry regression run returned 12 passed and 3 skipped. The gateway, PostgreSQL and Compose telemetry tests require running services. No new Grafana query verification was executed in this follow-up. Prometheus, Tempo and Loki results through Grafana remain unverified.
