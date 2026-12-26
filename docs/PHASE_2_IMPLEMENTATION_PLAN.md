@@ -118,3 +118,7 @@ The Collector routes Loki data using the local `faultline-demo` tenant identifie
 The [Phase 2 run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51951614563) for `6802d1516a888e729584a50a3458fd11977f97f4` succeeded. Its two Compose test runs each reported 15 passed and 1 skipped. The Grafana query test was skipped, so Prometheus, Tempo and Loki queries through Grafana remain unverified. The workflow's Collector downtime check succeeded. The [Phase 1 run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51951614386) succeeded with 14 passed and 2 skipped.
 
 The local application and telemetry regression run returned 12 passed and 3 skipped. The skips require a running gateway, PostgreSQL and the Compose telemetry stack respectively. Automated privacy tests were not executed in this review. Independent assessment remains outstanding. The acceptance count remains 11 of 13 fully verified criteria (85%). Owner acceptance is pending.
+
+### Grafana follow-up
+
+The [Phase 2 CI run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51952476721) for `71920f4c230c799b6e3b256c17e080047c0807e2` reported 15 passed and 1 skipped in each Compose run. The Grafana query test was skipped. No new live Grafana query evidence is available, so its status remains PARTIAL. The [Phase 1 CI run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51952476709) succeeded with 14 passed and 2 skipped. A subsequent local Phase 1 run reported 11 passed and 2 skipped because the gateway and PostgreSQL test environments were unavailable.
