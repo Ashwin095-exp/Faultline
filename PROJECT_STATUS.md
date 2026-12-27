@@ -28,3 +28,5 @@ The subsequent [Phase 2 run](https://github.com/Ashwin095-exp/Faultline/actions/
 The [latest Phase 2 CI](https://github.com/Ashwin095-exp/Faultline/actions/runs/51952476721) and [Phase 1 CI](https://github.com/Ashwin095-exp/Faultline/actions/runs/51952476709) succeeded. Grafana query verification remains partial because its integration test was skipped. The local Phase 1 follow-up returned 11 passed and 2 skipped.
 
 The latest local application and telemetry regression run returned 12 passed and 3 skipped. Grafana query verification remains outstanding.
+
+The local live telemetry test passed against the running Compose stack, including direct Prometheus, Tempo and Loki queries. Grafana health passed, but its data-source queries remain unverified. Phase 2 remains open.

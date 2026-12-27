@@ -67,7 +67,9 @@ def test_real_telemetry_pipeline():
                                   params={"query": 'faultline_http_server_requests_total{service_name="gateway"}'})
             response.raise_for_status()
             points = response.json()["data"]["result"]
-            return points if any(p["metric"].get("http_response_status_code") == "404" for p in points) else None
+            statuses = {p["metric"].get("http_response_status_code") for p in points
+                        if float(p["value"][1]) > 0}
+            return points if {"200", "404"} <= statuses else None
 
         eventually(prometheus_metrics)
 
@@ -75,7 +77,8 @@ def test_real_telemetry_pipeline():
             response = client.get(os.environ["TEST_PROMETHEUS_URL"] + "/api/v1/query",
                                   params={"query": 'faultline_http_server_duration_seconds_count{service_name="gateway"}'})
             response.raise_for_status()
-            return response.json()["data"]["result"]
+            points = response.json()["data"]["result"]
+            return points if any(float(p["value"][1]) > 0 for p in points) else None
 
         eventually(latency)
 
@@ -94,6 +97,9 @@ def test_real_telemetry_pipeline():
         assert len(event["span_id"]) == 16
         assert event["service_name"] == "gateway"
         assert event["environment"] == "local-demo"
+        assert event["message"] == "HTTP request completed"
+        assert event["http_status_code"] == 200
+        assert event["duration_seconds"] > 0
 
         health = client.get(os.environ["TEST_GRAFANA_URL"] + "/api/health")
         health.raise_for_status()
