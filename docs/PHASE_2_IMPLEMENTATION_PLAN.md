@@ -128,3 +128,5 @@ The latest local application and telemetry regression run returned 12 passed and
 ### Local live telemetry verification
 
 The local live backend test passed against the running Compose stack. A second run with the in-memory telemetry test reported 2 passed. The live test generated a Gateway order and checked the shared trace across four services, PostgreSQL spans, positive Prometheus request and duration counts, and a Loki JSON log correlated by trace ID. It also checked Grafana health. These are direct backend queries and a health check, so Grafana data-source queries remain PARTIAL. The Prometheus counters are aggregate values and do not uniquely identify the test request. The independent assessment remains outstanding.
+
+The latest local application and live telemetry regression run reported 13 passed and 2 skipped. The network journey and PostgreSQL tests lacked their required database test configuration. This run did not verify privacy or Grafana query criteria.

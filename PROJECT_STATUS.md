@@ -30,3 +30,5 @@ The [latest Phase 2 CI](https://github.com/Ashwin095-exp/Faultline/actions/runs/
 The latest local application and telemetry regression run returned 12 passed and 3 skipped. Grafana query verification remains outstanding.
 
 The local live telemetry test passed against the running Compose stack, including direct Prometheus, Tempo and Loki queries. Grafana health passed, but its data-source queries remain unverified. Phase 2 remains open.
+
+The latest local application and telemetry run reported 13 passed and 2 skipped. Privacy and Grafana query verification remain outstanding.
