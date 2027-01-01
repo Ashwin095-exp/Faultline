@@ -45,3 +45,5 @@ From `control_plane/`, run `uv sync --locked` and `uv run --locked pytest -q -rs
 ## Verification
 
 Local graph tests passed with 15 passed and 1 live test skipped because the Compose endpoints were unavailable to that test run. Local Phase 1 and Phase 2 regression tests returned 12 passed and 3 skipped because the database and Compose test environment were not supplied. The CI workflow also runs the live graph test against the Compose stack. Phase 3 acceptance remains pending owner review.
+
+The [Compose telemetry and graph workflow](https://github.com/Ashwin095-exp/Faultline/actions/runs/53176751814) succeeded for `9537365a9cc33bcb086c5836a1ed6c52da1e2405`. The graph suite reported 16 passed, including the live Gateway-to-Tempo test. The Phase 2 runs each reported 15 passed and 1 skipped for the deferred Grafana query check. The [Phase 1 workflow](https://github.com/Ashwin095-exp/Faultline/actions/runs/53176751769) succeeded with 14 passed and 2 skipped.

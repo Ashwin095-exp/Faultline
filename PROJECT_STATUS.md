@@ -4,6 +4,8 @@
 
 **Phase 3 — In progress.** The owner accepted Phase 2 with documented limitations and authorized service dependency graph development. Phase 1 is accepted. Phase 3 acceptance remains pending.
 
+The initial graph slice passed the [live Compose CI workflow](https://github.com/Ashwin095-exp/Faultline/actions/runs/53176751814) with 16 graph tests passed, including the Gateway-to-Tempo test. The [Phase 1 regression](https://github.com/Ashwin095-exp/Faultline/actions/runs/53176751769) also succeeded. Phase 2 Grafana and privacy verification remain deferred.
+
 ## Completed
 
 - Reviewed the supplied documentation and recorded the Phase 0 audit.
