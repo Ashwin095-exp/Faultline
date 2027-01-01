@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Phase 2 — Acceptance review pending.** The owner explicitly accepted Phase 1 and authorized Phase 2. The telemetry pipeline is implemented and its Compose integration checks passed in CI.
+**Phase 3 — In progress.** The owner accepted Phase 2 with documented limitations and authorized service dependency graph development. Phase 1 is accepted. Phase 3 acceptance remains pending.
 
 ## Completed
 
@@ -15,9 +15,11 @@
 
 ## Gate status
 
-Phase 1 was accepted by the owner in the Phase 2 authorization. Phase 2 remains open pending owner review, independent security and privacy assessment, and verification of queries through Grafana. Experiment execution is not enabled.
+Phase 2 was accepted with limitations. Grafana data-source query verification is deferred. Privacy/redaction verification is not tested and deferred. Both remain in the verification backlog. Independent assessment remains a separate outstanding activity. Experiment execution is not enabled.
 
 ## Verification
+
+The entries below preserve historical verification results. Phase 2 was subsequently accepted with the limitations recorded under Gate status.
 
 The [Phase 2 verification run](https://github.com/Ashwin095-exp/Faultline/actions/runs/51950661366) passed 15 tests twice, with the Grafana query test skipped for lack of an instance-valid token. The [Phase 1 regression workflow](https://github.com/Ashwin095-exp/Faultline/actions/runs/51950661360) passed. The earlier [Phase 2 baseline](https://github.com/Ashwin095-exp/Faultline/actions/runs/51949736764) and [Phase 1 baseline](https://github.com/Ashwin095-exp/Faultline/actions/runs/51949736751) also passed. Automated redaction testing and independent assessment remain outstanding. See the [Phase 2 plan](docs/PHASE_2_IMPLEMENTATION_PLAN.md). Phase 3 has not been approved.
 

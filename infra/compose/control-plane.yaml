@@ -1,0 +1,28 @@
+services:
+  control-plane:
+    build:
+      context: ../../control_plane
+      target: runtime
+    environment:
+      FAULTLINE_TEMPO_URL: http://tempo:3200
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      - tempo
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health/live', timeout=5)"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+  control-plane-tests:
+    profiles: ["graph-test"]
+    build:
+      context: ../../control_plane
+      target: test
+    environment:
+      TEST_CONTROL_PLANE_URL: http://control-plane:8080
+      TEST_GATEWAY_URL: http://gateway:8000
+    depends_on:
+      control-plane:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy

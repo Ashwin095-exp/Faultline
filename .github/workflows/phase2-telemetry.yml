@@ -27,6 +27,10 @@ jobs:
           python demo/check_restart.py before "$RUNNER_TEMP/collector-offline-order.json"
           docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml up -d otel-collector
           python demo/check_restart.py after "$RUNNER_TEMP/collector-offline-order.json"
+      - name: Verify Phase 3 graph against live Tempo
+        run: |
+          docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml -f infra/compose/control-plane.yaml up --build --wait control-plane
+          docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml -f infra/compose/control-plane.yaml --profile graph-test run --build --rm control-plane-tests
       - name: Stop stack
         if: always()
-        run: docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml down
+        run: docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml -f infra/compose/control-plane.yaml down

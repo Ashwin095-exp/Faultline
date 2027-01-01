@@ -1,5 +1,9 @@
 # Phase 2 — Telemetry implementation
 
+## Owner closure decision
+
+The owner accepted Phase 2 with documented limitations and authorized Phase 3. Grafana data-source query verification is DEFERRED. Privacy/redaction verification is NOT TESTED and DEFERRED. Both remain in the future verification backlog. Historical passing local and CI results below retain their original scope. Independent assessment remains outstanding.
+
 ## Scope and authorization
 
 The owner explicitly accepted Phase 1 and authorized Phase 2 in the supplied continuation request. The demo remains the source of telemetry. No dependency graph, investigation engine, AI explanation, experiment controller or product frontend is included.

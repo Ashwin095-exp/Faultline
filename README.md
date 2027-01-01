@@ -6,7 +6,7 @@ The deterministic investigation workflow is the core product. Optional AI explai
 
 ## Current stage
 
-Phase 1 is accepted and Phase 2 telemetry awaits owner acceptance. The demo includes a gateway, order service, inventory service and payment simulator. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the acceptance gate and [DECISION_LOG.md](DECISION_LOG.md) for approved decisions.
+Phase 1 is accepted. The owner accepted Phase 2 with documented limitations and authorized Phase 3 service dependency graph development. Grafana query verification and privacy/redaction verification remain deferred. The demo includes a gateway, order service, inventory service and payment simulator. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current gate and [DECISION_LOG.md](DECISION_LOG.md) for approved decisions.
 
 ## Documentation
 
@@ -57,6 +57,20 @@ docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml dow
 ```
 
 Grafana is available at `http://127.0.0.1:3000`. Prometheus, Tempo and Loki are available on ports 9090, 3200 and 3100 respectively. See the [Phase 2 plan](docs/PHASE_2_IMPLEMENTATION_PLAN.md) for the signal schema, resource limits and test details.
+
+## Service dependency graph
+
+With the telemetry stack running, start the control plane using the additional overlay.
+
+```sh
+docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml -f infra/compose/control-plane.yaml up --build --wait control-plane
+curl 'http://127.0.0.1:8080/api/v1/service-graph?window_minutes=60&limit=50'
+curl 'http://127.0.0.1:8080/api/v1/service-graph/impact?service=inventory'
+docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml -f infra/compose/control-plane.yaml --profile graph-test run --build --rm control-plane-tests
+docker compose -f infra/compose/compose.yaml -f infra/compose/telemetry.yaml -f infra/compose/control-plane.yaml down
+```
+
+The graph uses observed cross-service span relationships from Tempo. An empty or partial graph can reflect missing or sampled traces. See the [Phase 3 plan](docs/PHASE_3_IMPLEMENTATION_PLAN.md) for evidence limits and local tests.
 
 ## GitHub workflow
 

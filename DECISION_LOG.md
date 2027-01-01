@@ -35,3 +35,7 @@ See the [Phase 1 implementation plan](docs/PHASE_1_IMPLEMENTATION_PLAN.md) for p
 - OTLP/gRPC feeds the Collector, which routes traces and logs and exposes a Prometheus scrape endpoint.
 - The initial local retention is 24 hours. Resource limits and the default SDK sampling policy remain subject to owner review after measurement.
 - No change to the approved product architecture or experiment scope is proposed.
+
+## Phase 2 closure and Phase 3 authorization
+
+The owner accepted Phase 2 with documented limitations and authorized Phase 3 service dependency graph development. Grafana data-source query verification is deferred. Privacy/redaction verification is not tested and deferred. Both remain in the future verification backlog. Historical local and CI results retain their original scope. Independent assessment remains outstanding.
