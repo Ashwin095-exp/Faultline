@@ -142,10 +142,9 @@ def build_graph(traces: list[tuple[str, object]], warnings: list[str] | None = N
         if ambiguous:
             issues.add("Conflicting span identifiers were omitted.")
         for span in by_id.values():
-            graph.add_node(span.service)
-        for span in by_id.values():
             if (start_ns is not None and span.start_ns < start_ns) or (end_ns is not None and span.start_ns > end_ns):
                 continue
+            graph.add_node(span.service)
             if span.kind not in (2, "SPAN_KIND_SERVER", "SERVER") or not span.parent:
                 continue
             parent = by_id.get(span.parent)
@@ -154,6 +153,8 @@ def build_graph(traces: list[tuple[str, object]], warnings: list[str] | None = N
                 continue
             if parent.service == span.service:
                 continue
+            # The parent may predate the window while the child is in it.
+            graph.add_node(parent.service)
             if not graph.has_edge(parent.service, span.service):
                 graph.add_edge(parent.service, span.service, observations=0, operations=set(),
                                traces=set(), first=span.start_ns, last=span.start_ns)

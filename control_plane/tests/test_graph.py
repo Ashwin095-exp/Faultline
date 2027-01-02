@@ -79,6 +79,35 @@ def test_conflicting_ids_are_omitted_and_out_of_window_edges_excluded():
     assert not result.edges
 
 
+def test_window_includes_only_observed_nodes_and_edge_endpoints():
+    payload = {"batches": [
+        batch("gateway", [span(ROOT, kind=3, start=START - 1)]),
+        batch("orders", [span(CHILD, ROOT, start=START)]),
+        batch("old", [span("4" * 16, start=START - 1)]),
+        batch("future", [span("5" * 16, start=START + 11)]),
+        batch("isolated", [span("6" * 16, start=START + 10)]),
+    ]}
+    graph = build_graph([(TRACE, payload)], start_ns=START, end_ns=START + 10)
+    # The parent is outside the window, but supports an in-window edge.
+    assert {node.id for node in graph.nodes} == {"gateway", "orders", "isolated"}
+    assert [(edge.source, edge.target) for edge in graph.edges] == [("gateway", "orders")]
+    assert upstream_impact(graph, "old") is None
+    assert upstream_impact(graph, "future") is None
+
+
+def test_window_excludes_edges_and_nodes_when_all_spans_are_outside():
+    graph = build_graph([(TRACE, trace())], start_ns=START + 2000, end_ns=START + 3000)
+    assert graph.state == "empty"
+    assert not graph.nodes
+    assert not graph.edges
+
+
+def test_unbounded_graph_preserves_all_observed_nodes():
+    graph = build_graph([(TRACE, trace())])
+    assert [node.id for node in graph.nodes] == ["gateway", "orders"]
+    assert graph.edges[0].observation_count == 2
+
+
 def test_identifier_accepts_otlp_base64():
     encoded = base64.b64encode(bytes.fromhex(ROOT)).decode()
     assert identifier(encoded, 8) == ROOT
@@ -92,6 +121,55 @@ def test_impact_handles_cycles_and_unknown_services():
     assert upstream_impact(graph, "gateway").upstream_services == ["orders"]
     assert upstream_impact(graph, "orders").upstream_services == ["gateway"]
     assert upstream_impact(graph, "unknown") is None
+
+
+def impact_graph():
+    gateway, orders, inventory, inventory2, gateway2, isolated = (f"{n:016x}" for n in range(1, 7))
+    payload = {"batches": [
+        batch("gateway", [span(gateway, kind=3), span(gateway2, inventory)]),
+        batch("orders", [span(orders, kind=3)]),
+        batch("inventory", [span(inventory, gateway), span(inventory2, orders)]),
+        batch("isolated", [span(isolated)]),
+    ]}
+    return build_graph([(TRACE, payload)])
+
+
+def test_impact_multiple_upstreams_cycles_and_disconnected_nodes():
+    graph = impact_graph()
+    assert upstream_impact(graph, "inventory").upstream_services == ["gateway", "orders"]
+    assert upstream_impact(graph, "gateway").upstream_services == ["inventory", "orders"]
+    assert upstream_impact(graph, "isolated").upstream_services == []
+    assert upstream_impact(graph, "missing") is None
+
+
+def test_impact_api_responses_and_validation():
+    class Source:
+        async def graph(self, window_minutes, limit):
+            assert (window_minutes, limit) == (20, 12)
+            return impact_graph()
+
+    with TestClient(create_app(Source())) as client:
+        path = "/api/v1/service-graph/impact"
+        params = {"service": "inventory", "window_minutes": 20, "limit": 12}
+        response = client.get(path, params=params)
+        assert response.status_code == 200
+        assert response.json() == {"service": "inventory", "upstream_services": ["gateway", "orders"],
+                                   "state": "observed", "warnings": []}
+        assert client.get(path, params={**params, "service": "missing"}).status_code == 404
+        assert client.get(path, params={**params, "service": ""}).status_code == 422
+        assert client.get(path, params={**params, "limit": 101}).status_code == 422
+        assert client.get(path, params={**params, "window_minutes": 0}).status_code == 422
+
+
+def test_impact_api_surfaces_unavailable_telemetry():
+    class Source:
+        async def graph(self, window_minutes, limit):
+            raise TelemetryUnavailable
+
+    with TestClient(create_app(Source())) as client:
+        response = client.get("/api/v1/service-graph/impact", params={"service": "inventory"})
+        assert response.status_code == 503
+        assert response.json()["detail"] == "Tempo telemetry is unavailable"
 
 
 def test_api_returns_graph_and_validates_parameters():
@@ -144,3 +222,72 @@ def test_tempo_search_failure_is_unavailable(monkeypatch):
         transport=httpx.MockTransport(lambda request: httpx.Response(503)), **kwargs))
     with pytest.raises(TelemetryUnavailable):
         asyncio.run(TempoTraceSource("http://tempo").graph(60, 10))
+
+
+def mock_tempo(monkeypatch, respond):
+    original = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: original(
+        transport=httpx.MockTransport(respond), **kwargs))
+    monkeypatch.setattr("faultline.tempo.time", SimpleNamespace(time=lambda: START / 1e9 + 10))
+    return TempoTraceSource("http://tempo")
+
+
+@pytest.mark.parametrize("payload", [
+    {"traces": []},
+    {"traces": [], "metrics": {"inspectedTraces": 0, "inspectedBytes": "0"}},
+    {"metrics": {}},
+    {"metrics": {"inspectedTraces": 3, "inspectedBytes": "42"}},
+])
+def test_empty_tempo_search_is_an_empty_graph(monkeypatch, payload):
+    def respond(request):
+        assert request.url.path == "/api/search"
+        return httpx.Response(200, json=payload)
+
+    source = mock_tempo(monkeypatch, respond)
+    graph = asyncio.run(source.graph(60, 10))
+    assert graph.state == "empty"
+    assert graph.nodes == graph.edges == graph.warnings == []
+
+
+@pytest.mark.parametrize("payload", [
+    None, [], {}, {"error": "failed"}, {"traces": None}, {"traces": {}},
+    {"metrics": None}, {"metrics": {"unexpected": 1}},
+    {"metrics": {"inspectedTraces": "bad"}}, {"metrics": {"totalJobs": -1}},
+    {"traces": [], "metrics": "bad"}, {"traces": [], "error": "failed"},
+])
+def test_malformed_tempo_search_is_unavailable(monkeypatch, payload):
+    source = mock_tempo(monkeypatch, lambda request: httpx.Response(200, json=payload))
+    with pytest.raises(TelemetryUnavailable):
+        asyncio.run(source.graph(60, 10))
+
+
+def test_partial_trace_fetch_keeps_only_successful_evidence(monkeypatch):
+    missing = "2" * 32
+
+    def respond(request):
+        if request.url.path == "/api/search":
+            return httpx.Response(200, json={"traces": [{"traceID": TRACE}, {"traceID": missing}]})
+        if request.url.path == "/api/traces/" + TRACE:
+            return httpx.Response(200, json=trace())
+        assert request.url.path == "/api/traces/" + missing
+        return httpx.Response(503)
+
+    source = mock_tempo(monkeypatch, respond)
+    graph = asyncio.run(source.graph(60, 10))
+    assert graph.state == "partial"
+    assert graph.warnings == ["Some traces could not be retrieved from Tempo."]
+    edge, = graph.edges
+    assert (edge.source, edge.target, edge.observation_count) == ("gateway", "orders", 2)
+    assert edge.trace_ids == [TRACE]
+    assert missing not in str(graph.model_dump())
+
+
+def test_all_trace_fetches_failed_is_unavailable(monkeypatch):
+    def respond(request):
+        if request.url.path == "/api/search":
+            return httpx.Response(200, json={"traces": [{"traceID": TRACE}]})
+        return httpx.Response(503)
+
+    source = mock_tempo(monkeypatch, respond)
+    with pytest.raises(TelemetryUnavailable):
+        asyncio.run(source.graph(60, 10))
